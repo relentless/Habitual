@@ -63,7 +63,7 @@ const Data = {
   },
 
   async start() {
-    const slow = setTimeout(() => note('This is taking longer than it should. Your data is still stored. Close any other copies of this app, including browser tabs, then open it again.'), 6000);
+    const slow = setTimeout(() => note('This is taking longer than it should. Your data is still stored. Close any other copies of this app, including browser tabs, then open it again. If that doesn\'t help, restart the phone.'), 6000);
     try {
       for (const kind of APP.collections) {
         const s = this.stores[kind] = await openDb(kind);

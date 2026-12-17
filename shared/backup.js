@@ -23,6 +23,8 @@ const Backup = {
   file: APP.slug + '.json',
   can: 'showDirectoryPicker' in window,
   auto: null,      // { handle, at, rev, n }, remembered between visits
+  known: false,    // whether the remembered folder has been read yet. Until then, don't claim there isn't one
+  silent: false,   // reading it is taking too long
   state: 'ok',     // ok | paused | error
   why: '', step: '', busy: false, again: false, asked: false, pending: null, timer: 0, db: null,
   patience: 20000, doing: '', began: 0,
@@ -32,20 +34,36 @@ const Backup = {
     let t;
     return Promise.race([promise, new Promise((_, no) => t = setTimeout(() => no(new Error('Android stopped responding while ' + doing + '.')), this.patience))]).finally(() => clearTimeout(t));
   },
-  async remember(value) { this.db ||= await openDb('backup-folder'); return value ? this.db.put('auto', value) : this.db.remove('auto'); },
-  async recall() { if (!this.can) return; try { this.db ||= await openDb('backup-folder'); this.auto = await this.db.get('auto') || null; } catch {} },
+  /* The folder goes in its own database, written only when it's chosen or turned off. Android can stall on anything that touches it,
+     so when the last backup was made is kept apart, as a preference. */
+  async remember(value) { this.mark(value); this.db ||= await openDb('backup-folder'); return value ? this.db.put('auto', value) : this.db.remove('auto'); },
+  mark(a) { pref.set('last-auto', a ? JSON.stringify({ at: a.at, rev: a.rev, n: a.n }) : ''); },
+  /* Called after the app's own data is loaded and on screen, and never waited for by it. If Android is slow it carries on once the folder arrives. */
+  async recall() {
+    if (!this.can) { this.known = true; return; }
+    const slow = setTimeout(() => { this.silent = true; this.draw(); }, this.patience / 4);
+    try {
+      this.db ||= await openDb('backup-folder');
+      const a = await this.db.get('auto') || null;
+      if (a) { let m = {}; try { m = JSON.parse(pref.get('last-auto')) || {}; } catch {} this.auto ||= { ...a, ...m }; }
+      this.known = true;
+    } catch (e) { console.warn(e); this.known = true; }
+    clearTimeout(slow); this.silent = false;
+  },
 
   get waiting() { return !!this.auto && Data.rev !== this.auto.rev; },
 
   draw() {
     const a = this.auto, name = a?.handle.name, wait = this.waiting, some = !Data.empty;
-    $('auto').hidden = !a;
+    const stuck = !a && this.silent && !!pref.get('backup');
+    $('auto').hidden = !a && !stuck;
     /* Short, as it shares a line with the version. The file, folder and full date are in the Back up sheet. */
     const brief = !a?.at ? '' : ymd(new Date(a.at)) === today() ? 'today at ' + fmtTime(a.at) : new Date(a.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' at ' + fmtTime(a.at);
-    $('auto').textContent = !a ? '' : this.busy ? (this.doing === 'waiting for access' ? 'Waiting for access' : 'Backing up…') : wait && some ? 'Not backed up yet' : brief ? 'Backed up ' + brief : '';
+    $('auto').textContent = stuck ? 'Backup folder not responding' : !a ? '' : this.busy ? (this.doing === 'waiting for access' ? 'Waiting for access' : 'Backing up…') : wait && some ? 'Not backed up yet' : brief ? 'Backed up ' + brief : '';
     if (!$('auto').textContent) $('auto').hidden = true;
     $('aMsg').textContent = this.step || (!this.can ? "This browser can't write to a folder. Open the app in Chrome 132 or later to use automatic backup."
-      : a ? '' : 'No folder chosen yet. Pick one, and the app will save a copy there after every change. Use a folder that syncs to Google Drive to keep one off this device too.');
+      : a ? '' : !this.known ? (this.silent ? "Android isn't responding about your backup folder. Your data is still being saved in the app, and backup carries on when it answers. If it doesn't, restart the phone." : 'Checking your backup folder…')
+      : 'No folder chosen yet. Pick one, and the app will save a copy there after every change. Use a folder that syncs to Google Drive to keep one off this device too.');
     $('aInfo').hidden = !a || !!this.step;
     if (a) {
       const bad = wait && !this.busy && this.state !== 'ok';
@@ -66,7 +84,7 @@ const Backup = {
   /* Automatic backup: warn only when a change hasn't reached the folder.
      Manual only: warn when there are changes and the last backup is 30 days old, or 7 days after first use if there's never been one. */
   remind() {
-    if (!Data.live) return;
+    if (!Data.live || !this.known) return;
     if (this.auto) {
       if (this.waiting && this.state === 'paused') note(`Automatic backup is paused. Allow access to "${this.auto.handle.name}" to carry on.`, 'Allow', () => this.run(true));
       else if (this.waiting && this.state === 'error') note('Automatic backup failed. ' + this.why, 'Fix', () => this.open());
@@ -112,7 +130,7 @@ const Backup = {
         this.doing = 'writing the file'; this.draw();
         const rev = Data.rev, n = Data.count;
         await this.limit(this.write(handle, Data.dump()), 'saving the file');
-        if (this.auto?.handle === handle) { this.auto = { handle, at: Date.now(), rev, n }; await this.remember(this.auto); }
+        if (this.auto?.handle === handle) { this.auto = { handle, at: Date.now(), rev, n }; this.mark(this.auto); }
         pref.set('backup', today()); this.state = 'ok'; timing.backup = performance.now() - this.began;
       }
     } catch (e) {
@@ -164,7 +182,7 @@ const Backup = {
     } catch (e) { this.pending = null; this.say(''); $('aErr').textContent = "Couldn't use that folder. " + (e?.message || e?.name || ''); }
   },
   async begin(dir) {
-    this.pending = null; this.say(`Saving to "${dir.name}"…`);
+    this.pending = null; this.known = true; this.say(`Saving to "${dir.name}"…`);
     this.auto = { handle: dir, at: 0, rev: -1, n: 0 }; this.state = 'ok';
     await this.limit(this.remember(this.auto), 'remembering the folder');
     this.step = ''; this.report(await this.run(true), 'Folder chosen and backup saved'); this.draw();
@@ -236,9 +254,9 @@ $('install').onclick = async () => { const i = installer; installer = null; $('i
 /* Start */
 Data.onChange.push(() => Backup.changed());
 (async () => {
-  await Backup.recall();
-  if (!await Data.start()) return;
-  Backup.draw(); if (Backup.waiting) Backup.run(false);
+  if (!await Data.start()) return; // the app's own data first: nothing about backup may hold it up
   if (!Data.empty) Backup.protect(true);
+  await Backup.recall();
+  Backup.draw(); if (Backup.waiting) Backup.run(false);
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

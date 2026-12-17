@@ -21,9 +21,10 @@ function openDb(name) {
       const emit = async () => { const rows = await all(); listeners.forEach(f => f(rows)); };
       if (channel) channel.onmessage = () => emit().catch(() => {}); // another window changed something
 
-      /* Resolves only once the change is committed, so "saved" means saved. */
+      /* Resolves only once the change is committed. 'relaxed' hands it to Android without waiting for the storage chip, which can take
+         seconds on a busy phone. Closing or crashing the app loses nothing; only the phone itself losing power at that moment could. */
       const write = (work, t = performance.now()) => new Promise((ok, fail) => {
-        const tx = idb.transaction('records', 'readwrite', { durability: 'strict' });
+        const tx = idb.transaction('records', 'readwrite', { durability: 'relaxed' });
         let missing = false;
         work(tx.objectStore('records'), () => { missing = true; tx.abort(); });
         tx.oncomplete = ok;
