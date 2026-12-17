@@ -1,6 +1,7 @@
 /* Small helpers used everywhere (shared; don't edit per app). */
 'use strict';
 const $ = id => document.getElementById(id);
+if ($('version')) $('version').textContent = 'v' + APP.version;
 /* Every stored or typed value must pass through esc() before it joins an HTML string. */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

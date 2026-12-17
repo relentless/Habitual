@@ -7,7 +7,7 @@ It's a static, installable web app that works offline. It has no server, account
 | File | Role |
 |---|---|
 | `index.html`, `style.css`, `app.js` | This app's screens and behaviour |
-| `config.js` | Name, storage prefix, kinds of record, and files to keep offline |
+| `config.js` | Name, version, storage prefix, kinds of record, and files to keep offline |
 | `shared/` | Storage, backup and helpers from the framework. Fix problems there first, then copy the folder across |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and installing |
 
