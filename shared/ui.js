@@ -49,6 +49,14 @@ const errText = e => e?.code === 'quota_exceeded' ? 'This device is out of stora
   : e?.code === 'missing' ? 'That was deleted in another window.'
   : "Couldn't save. Close the app, open it again and retry.";
 
+/* How long the last change took, as phones can be slow in ways a desktop can't show. Tap the version number to read it. */
+const timing = { save: null, shown: null, backup: null };
+const secs = ms => (ms / 1000).toFixed(2) + ' s';
+$('version')?.addEventListener('click', () => toast([
+  timing.save == null ? 'Nothing saved since opening' : 'Saved in ' + secs(timing.save), timing.shown != null && 'shown in ' + secs(timing.shown),
+  Backup.busy ? `backup ${Backup.doing} for ${secs(performance.now() - Backup.began)}` : timing.backup != null && 'backed up in ' + secs(timing.backup),
+].filter(Boolean).join(', ')));
+
 /* Runs a save from a button: blocks double taps, shows problems beside the form, and keeps what was typed.
    fn returns a message if the input isn't valid, or nothing if it saved. */
 async function act(button, errEl, fn) {

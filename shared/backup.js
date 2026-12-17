@@ -25,11 +25,12 @@ const Backup = {
   auto: null,      // { handle, at, rev, n }, remembered between visits
   state: 'ok',     // ok | paused | error
   why: '', step: '', busy: false, again: false, asked: false, pending: null, timer: 0, db: null,
+  patience: 20000, doing: '', began: 0,
 
   /* Some Android storage calls can stall without an error, so each gets a limit. */
   limit(promise, doing) {
     let t;
-    return Promise.race([promise, new Promise((_, no) => t = setTimeout(() => no(new Error('Android stopped responding while ' + doing + '.')), 20000))]).finally(() => clearTimeout(t));
+    return Promise.race([promise, new Promise((_, no) => t = setTimeout(() => no(new Error('Android stopped responding while ' + doing + '.')), this.patience))]).finally(() => clearTimeout(t));
   },
   async remember(value) { this.db ||= await openDb('backup-folder'); return value ? this.db.put('auto', value) : this.db.remove('auto'); },
   async recall() { if (!this.can) return; try { this.db ||= await openDb('backup-folder'); this.auto = await this.db.get('auto') || null; } catch {} },
@@ -41,7 +42,7 @@ const Backup = {
     $('auto').hidden = !a;
     /* Short, as it shares a line with the version. The file, folder and full date are in the Back up sheet. */
     const brief = !a?.at ? '' : ymd(new Date(a.at)) === today() ? 'today at ' + fmtTime(a.at) : new Date(a.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' at ' + fmtTime(a.at);
-    $('auto').textContent = !a ? '' : this.busy ? 'Backing up…' : wait && some ? 'Not backed up yet' : brief ? 'Backed up ' + brief : '';
+    $('auto').textContent = !a ? '' : this.busy ? (this.doing === 'waiting for access' ? 'Waiting for access' : 'Backing up…') : wait && some ? 'Not backed up yet' : brief ? 'Backed up ' + brief : '';
     if (!$('auto').textContent) $('auto').hidden = true;
     $('aMsg').textContent = this.step || (!this.can ? "This browser can't write to a folder. Open the app in Chrome 132 or later to use automatic backup."
       : a ? '' : 'No folder chosen yet. Pick one, and the app will save a copy there after every change. Use a folder that syncs to Google Drive to keep one off this device too.');
@@ -81,8 +82,9 @@ const Backup = {
 
   async allowed(handle, ask) {
     const mode = { mode: 'readwrite' };
-    let p = await handle.queryPermission(mode);
-    if (p !== 'granted' && ask) try { p = await handle.requestPermission(mode); } catch {} // only works just after a tap
+    let p = await this.limit(handle.queryPermission(mode), 'checking access');
+    /* Asking only works just after a tap. It may never be answered, so it's limited too: the banner then offers Allow. */
+    if (p !== 'granted' && ask) { this.doing = 'waiting for access'; this.draw(); try { p = await this.limit(handle.requestPermission(mode), 'asking for access'); } catch {} }
     return p === 'granted';
   },
   async write(dir, text) {
@@ -102,15 +104,16 @@ const Backup = {
     if (!this.auto || !Data.live) return;
     if (this.busy) { this.again = true; return; }
     if (Data.empty) { this.draw(); return; } // an empty app never overwrites a backup
-    this.busy = true; this.draw();
+    this.busy = true; this.doing = 'checking access'; this.began = performance.now(); this.draw();
     const { handle } = this.auto;
     try {
       if (!await this.allowed(handle, ask)) this.state = 'paused';
       else {
+        this.doing = 'writing the file'; this.draw();
         const rev = Data.rev, n = Data.count;
         await this.limit(this.write(handle, Data.dump()), 'saving the file');
         if (this.auto?.handle === handle) { this.auto = { handle, at: Date.now(), rev, n }; await this.remember(this.auto); }
-        pref.set('backup', today()); this.state = 'ok';
+        pref.set('backup', today()); this.state = 'ok'; timing.backup = performance.now() - this.began;
       }
     } catch (e) {
       console.warn(e);

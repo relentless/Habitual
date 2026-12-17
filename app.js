@@ -84,7 +84,7 @@ function drawBoard() {
   const a = first > B[0].from ? first : B[0].from, z = B.at(-1).to, covered = a > z ? 0 : dayNo(z) - dayNo(a) + 1;
   const net = seen().reduce((t, h) => t + h.level * count(h, a, z), 0), mean = covered ? net / covered * [1, 7, 365.25 / 12][per] : 0;
   const level = Math.max(4, Math.min(192, zero + 1 - mean * k)), any = seen().some(h => count(h, a, z));
-  const dots = !any ? '' : `<g class="mean" role="img" aria-label="Average ${signed(Math.round(mean * 10) / 10)} a ${['day', 'week', 'month'][per]}">${[['var(--bg)', 8], ['#fff', 4.5]].map(([c, w]) => `<line x1="4" x2="324" y1="${level}" y2="${level}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 10.66"/>`).join('')}</g>`;
+  const dots = !any ? '' : `<g class="mean" role="img" aria-label="Average ${signed(Math.round(mean * 10) / 10)} a ${['day', 'week', 'month'][per]}">${Array.from({ length: 31 }, (_, i) => `<circle cx="${4 + i * 10.66}" cy="${level}" r="3" fill="#fff" stroke="var(--bg)" stroke-width="1.75"/>`).join('')}</g>`;
   $('chart').innerHTML = `<svg viewBox="0 0 328 226" role="group" aria-label="Good above the line, bad below">${B.map((b, j) => {
     const x = j * w + (w - bw) / 2, last = j === B.length - 1, on = per === 0 ? b.from === day : pickedBar === j, high = { 1: 0, '-1': 0 };
     const blocks = H.map((h, i) => {

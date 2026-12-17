@@ -22,13 +22,16 @@ function openDb(name) {
       if (channel) channel.onmessage = () => emit().catch(() => {}); // another window changed something
 
       /* Resolves only once the change is committed, so "saved" means saved. */
-      const write = work => new Promise((ok, fail) => {
+      const write = (work, t = performance.now()) => new Promise((ok, fail) => {
         const tx = idb.transaction('records', 'readwrite', { durability: 'strict' });
         let missing = false;
         work(tx.objectStore('records'), () => { missing = true; tx.abort(); });
         tx.oncomplete = ok;
         tx.onabort = () => fail(missing ? { code: 'missing' } : tx.error?.name === 'QuotaExceededError' ? { code: 'quota_exceeded' } : tx.error);
-      }).then(async () => { channel?.postMessage(1); await emit(); });
+      }).then(async () => {
+        if (name !== 'backup-folder') { timing.save = performance.now() - t; requestAnimationFrame(() => setTimeout(() => timing.shown = performance.now() - t)); }
+        channel?.postMessage(1); await emit();
+      });
 
       resolve({
         all,
