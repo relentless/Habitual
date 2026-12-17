@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Habitual</title>
+<meta name="description" content="Track good and bad habits, and see how they balance out.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b4a47" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#041e1c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<!-- The shared code needs: #install #openBackup #auto #note -->
+<header><div class="wrap"><h1>Habitual</h1><span><button id="install" hidden>Install</button><button id="openBackup">Back up</button></span></div></header>
+<div class="wrap">
+ <p id="sum">Loading…</p>
+ <p id="auto" hidden></p>
+ <div id="note" hidden role="status"><span></span><button hidden></button></div>
+</div>
+<main class="wrap">
+ <section id="empty" hidden><h2>Add your first habit</h2><p>Good ones stack up above the line and bad ones hang below it, so you can see which is winning.</p><button class="main" id="start">Add habits</button></section>
+ <div id="board" hidden>
+  <h2 id="hd"></h2><div id="big"></div><p id="sub"></p>
+  <div class="pager"><button id="older" aria-label="Earlier">‹</button><div class="seg" id="per"><button data-per="0">Days</button><button data-per="1">Weeks</button><button data-per="2">Months</button></div><button id="newer" aria-label="Later">›</button></div>
+  <div id="chart"></div>
+  <div class="dayhead"><span id="dayH"></span><button id="toToday">Back to today</button><button id="openHabits">Edit habits</button></div>
+  <div id="entries"></div>
+  <p id="logErr" role="alert"></p>
+  <div id="log"></div>
+ </div>
+</main>
+
+<dialog id="habitsDlg" aria-labelledby="habitsH"><div class="top"><h2 id="habitsH">Habits</h2><button data-close>Close</button></div><div class="in">
+ <h3 class="first">Add a habit</h3>
+ <div class="btns" id="ideas"></div>
+ <form id="addF" novalidate>
+  <label class="wide">Name<input id="addName" maxlength="30" autocomplete="off" enterkeyhint="done"></label>
+  <label class="wide">Each time counts as<select id="addLevel"></select></label>
+  <p class="wide strong" id="addOk" role="status" hidden></p>
+  <p class="wide err" id="addErr" role="alert"></p>
+  <button class="go wide" id="addGo">Add habit</button>
+ </form>
+ <div id="mine"><h3>Your habits</h3><div id="habitList"></div></div>
+</div></dialog>
+
+<dialog id="editDlg" aria-labelledby="editH"><div class="top"><h2 id="editH"></h2><button data-close>Close</button></div><div class="in">
+ <p class="hint" id="editInfo"></p>
+ <form id="editF" novalidate>
+  <label class="wide">Name<input id="editName" maxlength="30" autocomplete="off"></label>
+  <label class="wide">Each time counts as<select id="editLevel"></select></label>
+  <p class="wide hint">Changing this rescores everything already logged, so old and new weeks stay comparable.</p>
+  <p class="wide err" id="editErr" role="alert"></p>
+  <button class="go wide" id="editGo">Save habit</button>
+ </form>
+ <h3>Stop or delete</h3>
+ <p class="hint">Stopping hides the button and keeps the history in your charts. Deleting removes the history too.</p>
+ <div class="btns"><button class="sec" id="stop"></button><button class="del" id="del">Delete habit</button></div>
+</div></dialog>
+
+<!-- Order matters. backup.js is last because it starts the app. -->
+<script src="config.js"></script><script src="shared/ui.js"></script><script src="shared/store.js"></script><script src="shared/data.js"></script>
+<script src="app.js"></script><script src="shared/backup.js"></script>
+</body></html>

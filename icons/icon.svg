@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Kept inside the middle 60% so Android can crop it. The background colour is added when the PNGs are drawn. -->
+  <path d="M112 262h288" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#5fd6a0"><rect x="134" y="186" width="66" height="62" rx="12"/><rect x="223" y="186" width="66" height="62" rx="12"/><rect x="312" y="186" width="66" height="62" rx="12"/></g>
+  <g fill="#c3f0d8"><rect x="223" y="116" width="66" height="62" rx="12"/><rect x="312" y="116" width="66" height="62" rx="12"/></g>
+  <g fill="#ff7a59"><rect x="134" y="276" width="66" height="62" rx="12"/><rect x="134" y="346" width="66" height="50" rx="12"/><rect x="223" y="276" width="66" height="62" rx="12"/></g>
+</svg>

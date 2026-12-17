@@ -1,0 +1,8 @@
+{
+  "habits": [
+    { "id": "sample-1", "name": "First <b>habit</b> & \"friends\"", "level": 2, "tone": 0, "off": false,
+      "entries": [{ "id": "e1", "d": "2026-01-05", "t": 1767600000000 }, { "id": "e2", "d": "2026-01-05", "t": 1767610000000 }, { "id": "e3", "d": "2026-02-05", "t": 0 }] },
+    { "id": "sample-2", "name": "Second habit", "level": -1, "tone": 0, "off": false, "entries": [{ "id": "e4", "d": "2026-02-05", "t": 1770280000000 }] },
+    { "id": "sample-3", "name": "Third habit", "level": -3, "tone": 1, "off": true, "entries": [] }
+  ]
+}

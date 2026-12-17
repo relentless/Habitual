@@ -1,0 +1,97 @@
+/* Tokens first, then shared components. See docs/style-guide.md in the framework repo.
+   Change the look with the tokens; put an app's own pictures and layouts at the end. */
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#0b4a47, #041e1c);      /* page ground: the app's own colour, white text on it */
+  --deep: light-dark(#083735, #031212);    /* the same colour, darker: bars, trays, switches */
+  --soft: #cedbda;                         /* quieter text on the ground */
+  --pop: #ffd54a; --onpop: #1d1700;        /* the one accent: main action, warnings, confirmations, focus ring */
+  --card: light-dark(#fff, #10213f);       /* sheets */
+  --ink: light-dark(#0c1b36, #eef4ff); --mute: light-dark(#51607a, #a9b9d6); --line: light-dark(#d5dbe5, #2d4270);
+  --act: light-dark(#0b57d0, #7db4ff); --onact: light-dark(#fff, #061430); --bad: light-dark(#b81d18, #ff8d86);
+}
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: #fff; font: 500 16px/1.5 Nunito, system-ui, sans-serif; overflow-x: clip; padding-bottom: 104px }
+h1, h2, h3, p { margin: 0 } h1, h2, h3 { line-height: 1.1; font-weight: 900 }
+h1 { font-size: 34px } h2 { font-size: 22px } h3 { font-size: 18px; margin: 24px 0 10px } h3.first { margin-top: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+button { min-height: 44px; border: 0; border-radius: 12px; padding: 8px 16px; font-weight: 700; cursor: pointer; background: none }
+button:disabled { opacity: .5 }
+:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px }
+.wrap { max-width: 1000px; margin: auto; padding-inline: 16px }
+.strong { font-weight: 700 } .wide { grid-column: 1 / -1 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+/* Header, summary line, banner */
+header .wrap { padding-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px }
+header span { display: flex; gap: 8px; flex: none } header button { background: var(--deep) }
+#sum { color: var(--soft); padding-top: 6px } #auto { color: var(--soft); font-size: 14px; padding-top: 2px }
+#note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; background: var(--pop); color: var(--onpop); border-radius: 12px; padding: 10px 14px; margin-top: 12px }
+#note button { background: var(--onpop); color: #fff }
+
+/* Switches, search, sort */
+.tools { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px }
+.seg { display: flex; background: var(--deep); border-radius: 12px; padding: 3px }
+.seg button { min-height: 40px; padding: 4px 14px; color: var(--soft); border-radius: 9px } .seg button[aria-pressed=true] { background: #fff; color: #10213f }
+.tools select, .tools input { min-height: 46px; border: 0; border-radius: 12px; padding: 0 12px; flex: 1 1 100%; max-width: 420px }
+.tools select { background: var(--deep); color: #fff } .tools input { background: #fff; color: #0c1b36; color-scheme: light } .tools input::placeholder { color: #51607a }
+
+/* Sortable list */
+.list { width: 100%; border-collapse: collapse; margin-top: 12px }
+.list th { text-align: start; padding: 0 } .list th button { color: var(--soft); padding: 8px 0; font-size: 14px; white-space: nowrap } .list th[aria-sort] button { color: #fff; font-weight: 900 }
+.list td { border-top: 1px solid #ffffff2e; padding: 0 8px 0 0 } .list tbody tr { cursor: pointer } .list tbody tr:hover { background: var(--deep) }
+.list td button { width: 100%; text-align: start; padding: 8px 0; font-weight: 900; overflow-wrap: anywhere } .list small { font-size: 13px; color: var(--soft) }
+.list .n { text-align: end; padding-inline-end: 0; white-space: nowrap }
+#empty { padding-top: 48px; text-align: center } #empty h2 { font-size: 28px } #empty p { max-width: 34em; margin: 10px auto 0; color: var(--soft) }
+
+/* Main actions, always in thumb reach */
+.bar { position: fixed; inset: auto 0 0; background: var(--deep); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) }
+.bar div { max-width: 520px; margin: auto; display: flex; gap: 10px } .bar button { flex: 1; min-height: 50px; background: #fff; color: #10213f } .bar .main { background: var(--pop); color: var(--onpop) }
+
+/* Sheets and forms */
+dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); width: min(620px, 100%); max-width: 100%; max-height: 94dvh; border-radius: 20px; overflow-y: auto }
+dialog::backdrop { background: #020a1cb3 }
+@media (max-width: 640px) { dialog { margin: auto 0 0; border-radius: 20px 20px 0 0 } }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--card); padding: 12px 16px 8px; z-index: 2 }
+.top h2 { font-size: 26px; overflow-wrap: anywhere } .top button { color: var(--act) }
+.in { padding: 12px 16px 24px } .in p + p, .in .btns { margin-top: 10px }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--mute) } .in h3 + label, .in p + label { margin-top: 10px }
+dialog input, dialog select, dialog textarea { width: 100%; min-height: 46px; font-size: 16px; font-weight: 500; color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px }
+dialog select option { background: var(--card) }
+.go { background: var(--act); color: var(--onact) } .sec { border: 1.5px solid var(--line) } .del { color: var(--bad) }
+.btns { display: flex; flex-wrap: wrap; gap: 10px }
+.err { color: var(--bad); font-weight: 700 } .err:empty { display: none } .hint { color: var(--mute); font-size: 14px } .hint:empty { display: none }
+.info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px }
+.info dt { color: var(--mute); font-size: 14px; padding-top: 2px } .info dd { margin: 0; font-weight: 700; overflow-wrap: anywhere } .info .bad { color: var(--bad) }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; border-top: 1px solid var(--line); padding: 6px 0 } .row button { padding: 6px 10px; color: var(--act) } .row .del { color: var(--bad) } .row small { display: block; color: var(--mute); font-size: 14px; overflow-wrap: anywhere }
+#toast { position: fixed; inset: auto 16px 92px; margin: auto; max-width: 440px; background: var(--pop); color: var(--onpop); border-radius: 14px; padding: 6px 8px 6px 16px; display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-weight: 700; z-index: 9 }
+#toast button { text-decoration: underline }
+
+/* This app's own styles go below */
+body { padding-bottom: 24px }
+header .wrap { padding-top: 12px; flex-wrap: wrap } h1 { font-size: 28px }
+#sum { display: none }
+#toast { inset: 12px 16px auto } /* at the top, so it never covers the buttons being tapped */
+main.wrap { max-width: 520px } #empty .main { background: var(--pop); color: var(--onpop); margin-top: 20px; min-height: 50px; padding-inline: 28px }
+
+#hd { font-size: 17px; font-weight: 800; color: var(--soft); margin-top: 14px }
+#big { font-size: 54px; font-weight: 900; line-height: 1 } #sub { color: var(--soft); font-size: 15px; margin: 2px 0 12px }
+.pager { display: flex; gap: 4px; align-items: center } .pager > button { flex: none; width: 44px; padding: 0 0 4px; font-size: 28px; line-height: 1 } .pager .seg { flex: 1 } .pager .seg button { flex: 1; min-height: 44px; padding: 4px }
+.pager > button:disabled { opacity: .3 }
+#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
+.dayhead { display: flex; align-items: center; justify-content: space-between; font-weight: 800 } .dayhead button { color: var(--soft); padding-inline: 0 } #toToday { color: var(--pop) }
+#entries { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; min-height: 50px; margin: 0 -16px 10px; padding: 3px 16px; color: var(--soft) }
+#entries button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--deep); color: #fff; font-size: 14px } #entries small { font-size: 14px; color: var(--soft) }
+.sw { flex: none; width: 10px; height: 20px; border-radius: 3px; background: var(--c) }
+#logErr { background: var(--pop); color: var(--onpop); font-weight: 700; border-radius: 12px; padding: 8px 14px; margin-bottom: 8px } #logErr:empty { display: none }
+#log { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+#log button { display: flex; align-items: center; gap: 9px; min-height: 66px; padding: 6px 10px; border-radius: 14px; background: var(--deep); text-align: start; touch-action: manipulation }
+#log button:active { transform: scale(.97) } #log .sw { width: 12px; height: 34px; border-radius: 4px }
+#log .t { flex: 1; line-height: 1.15; font-size: 17px; font-weight: 800; overflow-wrap: anywhere } #log small { display: block; font-size: 13px; font-weight: 600; color: var(--soft); margin-top: 2px }
+#log .n { flex: none; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 18px; border: 2px solid #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; line-height: 1 }
+#log .on { background: #fff; color: #0b302e } #log .on small { color: #3f5f5c } #log .on .n { background: #0b4a47; border-color: #0b4a47; color: #fff; font-size: 17px }
+#ideas { margin-bottom: 14px } #ideas button, #habitList .row span { display: flex; align-items: center; gap: 9px } #ideas button { border: 1.5px solid var(--line); padding-inline: 12px }
+.in .sw { box-shadow: 0 0 0 1px #0000002e }
