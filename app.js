@@ -50,6 +50,25 @@ function bars() {
     return { from: a, to: b > now ? now : b, label: m.toLocaleDateString('en-GB', { month: 'short' })[0], title: m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) };
   });
 }
+/* Shades and names alternate weeks, months or quarters. Which ones are shaded goes by the calendar, so it doesn't swap over as time passes.
+   A week that crosses two months belongs to the one its Monday is in. */
+function groups(B, w) {
+  const G = [];
+  B.forEach((b, j) => {
+    const y = +b.from.slice(0, 4), m = +b.from.slice(5, 7) - 1, q = Math.floor(m / 3), monday = plus(b.from, -weekday(b.from));
+    const n = [Math.floor((dayNo(monday) + 3) / 7), y * 12 + m, y * 4 + q][per];
+    if (G.at(-1)?.n !== n) G.push({ n, a: j, name: [short(monday), noon(b.from).toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3), 'Q' + (q + 1)][per] });
+    G.at(-1).b = j;
+  });
+  const tall = per === 1 ? 226 : 244; // Weeks shows the names instead of dates, so needs no extra row
+  const shade = G.filter(g => g.n % 2).map(g => `<rect class="shade" x="${g.a * w}" y="0" width="${(g.b - g.a + 1) * w}" height="${tall}"/>`).join('');
+  const names = G.map((g, i) => {
+    const bars = g.b - g.a + 1, now = !page && i === G.length - 1, edge = per === 0 && bars === 1; // a part week has less room
+    if (edge && !i) return '';
+    return `<text x="${edge ? 328 : (g.a + g.b + 1) * w / 2}" y="${tall - 5}" text-anchor="${edge ? 'end' : 'middle'}" font-size="13" font-weight="${now ? 900 : 700}" fill="${now ? 'var(--pop)' : 'var(--soft)'}">${per === 0 && bars > 2 ? 'w/c ' : ''}${g.name}</text>`;
+  }).join('');
+  return { tall, back: `<g class="group" aria-hidden="true">${shade}</g>`, front: `<g class="group" aria-hidden="true">${names}</g>` };
+}
 const count = (h, from, to) => { let n = 0; for (const e of h.entries) if (e.d >= from && e.d <= to) n++; return n; };
 const points = (from, to) => Data.habits.reduce((t, h) => t + h.level * count(h, from, to), 0);
 const inOrder = () => [...Data.habits.filter(h => h.level > 0), ...Data.habits.filter(h => h.level < 0)];
@@ -62,7 +81,7 @@ const figure = n => only ? n.toLocaleString('en-GB') : signed(n);
 const detail = (from, to) => only ? (score(from, to) === 1 ? 'time' : 'times') : tally(from, to);
 
 function drawBoard() {
-  if (only && !Data.find('habits', only)) only = null;
+  if (only && !Data.habits.some(h => h.id === only && !h.off)) only = null; // deleted, or no longer has a button
   const none = !Data.habits.length;
   $('sum').textContent = ''; $('empty').hidden = !none; $('board').hidden = none;
   if (none) return;
@@ -89,7 +108,8 @@ function drawBoard() {
   const tint = mean > 0 ? '#3ddc84' : '#ff5c4d';
   const band = !mean ? '' : `<g class="mean" role="img" aria-label="Average ${signed(Math.round(mean * 10) / 10)} a ${['day', 'week', 'month'][per]}"><rect class="band ${mean > 0 ? 'up' : 'down'}" x="0" width="328" y="${Math.min(mid, edge)}" height="${Math.abs(edge - mid)}"/></g>`;
   const rim = !mean ? '' : `<g class="mean"><line x1="0" x2="328" y1="${edge}" y2="${edge}" stroke="${tint}" stroke-width="1.5"/></g>`;
-  $('chart').innerHTML = `<svg viewBox="0 0 328 226" role="group" aria-label="Good above the line, bad below">${band}${B.map((b, j) => {
+  const group = groups(B, w);
+  $('chart').innerHTML = `<svg viewBox="0 0 328 ${group.tall}" role="group" aria-label="Good above the line, bad below">${band}${group.back}${B.map((b, j) => {
     const x = j * w + (w - bw) / 2, last = j === B.length - 1, on = per === 0 ? b.from === day : pickedBar === j, high = { 1: 0, '-1': 0 };
     const blocks = H.map((h, i) => {
       if (only && h.id !== only) return '';
@@ -99,32 +119,32 @@ function drawBoard() {
         return `<rect x="${x}" y="${s > 0 ? zero - 1 - y - tall : zero + 3 + y}" width="${bw}" height="${Math.max(.8, tall - Math.min(2, tall * .25))}" rx="${Math.min(3, tall / 4)}" fill="${colour(h)}"/>`;
       }).join('');
     }).join('');
-    const end = per === 1 && last, show = per !== 1 || (B.length - 1 - j) % 3 === 0;
-    return `<g data-bar="${j}" role="button" tabindex="0" aria-label="${esc(`${b.title}, ${figure(score(b.from, b.to))} ${detail(b.from, b.to)}`)}"><rect class="hit" x="${j * w}" y="0" width="${w}" height="226" rx="6" fill="${on ? '#ffffff26' : 'transparent'}"/>${blocks}${show
-      ? `<text x="${end ? 328 : x + bw / 2}" y="221" text-anchor="${end ? 'end' : 'middle'}" font-size="13" font-weight="${last && !page ? 900 : 700}" fill="${last && !page ? 'var(--pop)' : 'var(--soft)'}">${b.label}</text>` : ''}</g>`;
-  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" ${even ? 'stroke-width="3" stroke-dasharray="9 6.95" role="img" aria-label="Good and bad are even"' : 'stroke-width="2"'}/>${rim}</svg>`;
-
-  /* Pick one habit to see alone */
-  const pick = $('pick'), at = pick.scrollLeft; pick.hidden = Data.habits.length < 2;
-  pick.innerHTML = `<button data-only="" aria-pressed="${!only}">All</button>` + inOrder().map(h => `<button data-only="${esc(h.id)}" aria-pressed="${only === h.id}"><i class="sw" style="--c:${colour(h)}"></i>${esc(h.name)}</button>`).join('');
-  pick.scrollLeft = at;
+    return `<g data-bar="${j}" role="button" tabindex="0" aria-label="${esc(`${b.title}, ${figure(score(b.from, b.to))} ${detail(b.from, b.to)}`)}"><rect class="hit" x="${j * w}" y="0" width="${w}" height="226" rx="6" fill="${on ? '#ffffff26' : 'transparent'}"/>${blocks}${per !== 1
+      ? `<text x="${x + bw / 2}" y="221" text-anchor="middle" font-size="13" font-weight="${last && !page ? 900 : 700}" fill="${last && !page ? 'var(--pop)' : 'var(--soft)'}">${b.label}</text>` : ''}</g>`;
+  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" ${even ? 'stroke-width="3" stroke-dasharray="9 6.95" role="img" aria-label="Good and bad are even"' : 'stroke-width="2"'}/>${rim}${group.front}</svg>`;
 
   /* The day being logged to */
   const d = logDay(), list = Data.habits.flatMap(h => h.entries.filter(e => e.d === d).map(e => ({ h, e }))).sort((a, b) => a.e.t - b.e.t);
   const bar = pickedBar != null ? B[pickedBar] : null; // a week or month that's been tapped
   $('dayH').textContent = bar ? (only ? Data.find('habits', only).name + ', ' + bar.title.replace(/^(This|Week)/, w => w.toLowerCase()) : bar.title + ', ' + signed(points(bar.from, bar.to))) : (d === now ? 'Today' : 'Adding to ' + (dayName(d) === 'Yesterday' ? 'yesterday' : dayName(d))) + ', ' + signed(points(d, d));
-  $('toToday').hidden = !day && !bar; $('openHabits').hidden = !!day || !!bar;
+  $('toToday').hidden = !day && !bar; $('showAll').hidden = !only || !!day || !!bar; $('openHabits').hidden = !!day || !!bar || !!only;
   $('entries').innerHTML = bar ? `<span>${esc(only ? figure(score(bar.from, bar.to)) + ' ' + detail(bar.from, bar.to) : tally(bar.from, bar.to))}</span>` : list.map(({ h, e }) => `<button data-habit="${esc(h.id)}" data-entry="${esc(e.id)}" aria-label="Remove ${esc(h.name)}${e.t ? ' at ' + fmtTime(e.t) : ''}"><i class="sw" style="--c:${colour(h)}"></i>${esc(h.name)}${e.t ? ` <small>${fmtTime(e.t)}</small>` : ''} <span aria-hidden="true">×</span></button>`).join('') || `<span>${Data.habits.some(h => h.entries.length) ? 'Nothing logged yet' : 'Tap a habit each time you do it'}</span>`;
 
-  /* The log buttons are kept, not redrawn, so a second quick tap is never lost halfway through */
+  /* Each habit is two buttons: the name shows it alone on the chart, the plus logs one.
+     They're kept, not redrawn, so a second quick tap is never lost halfway through. */
   const shown = inOrder().filter(h => !h.off), box = $('log'), old = new Map([...box.children].map(b => [b.dataset.id, b]));
   shown.forEach((h, i) => {
     let b = old.get(h.id); old.delete(h.id);
-    if (!b) { b = document.createElement('button'); b.dataset.id = h.id; b.innerHTML = '<i class="sw"></i><span class="t"><span></span><small></small></span><span class="n"></span>'; }
+    if (!b) {
+      b = document.createElement('div'); b.dataset.id = h.id;
+      b.innerHTML = '<button class="see"><span></span><small></small></button><button class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>';
+    }
     if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null);
-    const n = count(h, d, d), [sw, t, num] = b.children;
-    sw.style.setProperty('--c', colour(h)); t.children[0].textContent = h.name; t.children[1].textContent = signed(h.level) + ' each'; num.textContent = n || '+';
-    b.className = n ? 'on' : ''; b.setAttribute('aria-label', `Add one ${h.name}, ${n} so far`);
+    const n = count(h, d, d), [see, add] = b.children;
+    b.style.setProperty('--c', colour(h)); b.className = n ? 'done' : '';
+    see.children[0].textContent = h.name; see.children[1].textContent = n ? n + (d === now ? ' today' : ' logged') : signed(h.level) + ' each';
+    see.setAttribute('aria-pressed', only === h.id); see.setAttribute('aria-label', `Show only ${h.name} on the chart`);
+    add.setAttribute('aria-label', `Add one ${h.name}, ${n} so far`);
   });
   old.forEach(b => b.remove());
 }
@@ -138,7 +158,8 @@ function save(work) {
 const setEntries = (id, change) => { const h = Data.find('habits', id); return h && Data.update('habits', id, { entries: change(h.entries) }); };
 
 $('log').onclick = e => {
-  const id = e.target.closest('button')?.dataset.id; if (!id) return;
+  const b = e.target.closest('button'), id = b?.parentNode.dataset.id; if (!id) return;
+  if (b.classList.contains('see')) { only = only === id ? null : id; drawBoard(); return; }
   const d = logDay(), entry = { id: uid(), d, t: d === today() ? Date.now() : 0 };
   pickedBar = null;
   save(async () => { await setEntries(id, list => [...list, entry]); $('entries').scrollLeft = entry.t ? 1e6 : 0; });
@@ -164,11 +185,7 @@ function pickBar(g) {
 }
 $('chart').onclick = e => { const g = e.target.closest('g'); if (g) pickBar(g); };
 $('chart').onkeydown = e => { if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest('g'); if (!g) return; e.preventDefault(); const j = pickBar(g); $('chart').querySelector(`[data-bar="${j}"]`).focus(); };
-$('pick').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const id = b.dataset.only; only = id && id !== only ? id : null; drawBoard();
-  const now = [...$('pick').children].find(x => x.dataset.only === (only || '')); now.focus({ preventScroll: true }); now.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-};
+$('showAll').onclick = () => { only = null; drawBoard(); };
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (document.hidden || !Data.live) return; if (lastDay !== today()) { lastDay = today(); day = pickedBar = null; page = 0; } drawBoard(); });
 

@@ -4,7 +4,7 @@
    collections: the kinds of record stored; each gets its own database. Add names freely, never rename one. */
 self.APP = {
   name: 'Habitual',
-  version: '1.4.1',
+  version: '1.5.0',
   slug: 'habitual',
   collections: ['habits'],
   /* Every file the app needs offline. Add new files here. */

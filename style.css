@@ -84,20 +84,17 @@ main.wrap { max-width: 520px } #empty .main { background: var(--pop); color: var
 .pager { margin-top: 14px }
 .pager { display: flex; gap: 4px; align-items: center } .pager > button { flex: none; width: 44px; padding: 0 0 4px; font-size: 28px; line-height: 1 } .pager .seg { flex: 1 } .pager .seg button { flex: 1; min-height: 44px; padding: 4px }
 .pager > button:disabled { opacity: .3 }
-#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart .mean { pointer-events: none } .band.up { fill: light-dark(#1c7a55, #134d31) } .band.down { fill: light-dark(#833f3e, #54241f) } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
-.dayhead { display: flex; align-items: center; justify-content: space-between; font-weight: 800 } .dayhead button { color: var(--soft); padding-inline: 0 } #toToday { color: var(--pop) }
+#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart .mean, #chart .group { pointer-events: none } .shade { fill: #ffffff17 } .band.up { fill: light-dark(#1c7a55, #134d31) } .band.down { fill: light-dark(#833f3e, #54241f) } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
+.dayhead { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; font-weight: 800 } .dayhead button { color: var(--soft); padding-inline: 0 } #toToday, #showAll { color: var(--pop) }
 #entries { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; min-height: 50px; margin: 0 -16px 10px; padding: 3px 16px; color: var(--soft) }
 #entries button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--deep); color: #fff; font-size: 14px } #entries small { font-size: 14px; color: var(--soft) }
 .sw { flex: none; width: 10px; height: 20px; border-radius: 3px; background: var(--c) }
 #logErr { background: var(--pop); color: var(--onpop); font-weight: 700; border-radius: 12px; padding: 8px 14px; margin-bottom: 8px } #logErr:empty { display: none }
-#log { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
-#log button { display: flex; align-items: center; gap: 9px; min-height: 66px; padding: 6px 10px; border-radius: 14px; background: var(--deep); text-align: start; touch-action: manipulation }
-#log button:active { transform: scale(.97) } #log .sw { width: 12px; height: 34px; border-radius: 4px }
-#log .t { flex: 1; line-height: 1.15; font-size: 17px; font-weight: 800; overflow-wrap: anywhere } #log small { display: block; font-size: 13px; font-weight: 600; color: var(--soft); margin-top: 2px }
-#log .n { flex: none; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 18px; border: 2px solid #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; line-height: 1 }
-#log .on { background: #fff; color: #0b302e } #log .on small { color: #3f5f5c } #log .on .n { background: #0b4a47; border-color: #0b4a47; color: #fff; font-size: 17px }
+#log { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px } #log > div { display: flex; gap: 3px; min-height: 66px }
+#log button { touch-action: manipulation } #log button:active { transform: scale(.97) }
+#log .see { flex: 1; padding: 6px 4px 6px 12px; border-radius: 14px 5px 5px 14px; background: var(--deep); text-align: start; font-size: 16px; font-weight: 800; line-height: 1.15; overflow-wrap: break-word } #log .see span { display: block }
+#log small { display: block; font-size: 13px; font-weight: 600; color: var(--soft); margin-top: 3px } #log .done small { color: #fff; font-weight: 900 }
+#log .see[aria-pressed=true] { background: #fff; color: #0b302e } #log .see[aria-pressed=true] small { color: #3f5f5c }
+#log .add { flex: none; width: 54px; padding: 0; display: grid; place-items: center; border-radius: 5px 14px 14px 5px; background: var(--c); color: #0b302e } #log .add svg { width: 24px; height: 24px }
 #ideas { margin-bottom: 14px } #ideas button, #habitList .row span { display: flex; align-items: center; gap: 9px } #ideas button { border: 1.5px solid var(--line); padding-inline: 12px }
 .in .sw { box-shadow: 0 0 0 1px #0000002e }
-#log .on .sw, #pick [aria-pressed=true] .sw { box-shadow: 0 0 0 1px #0000003d }
-#pick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 3px 16px; scroll-padding: 0 16px }
-#pick button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; border: 1.5px solid #ffffff38; font-size: 14px } #pick [aria-pressed=true] { background: #fff; border-color: #fff; color: #0b302e }
