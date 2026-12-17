@@ -95,3 +95,6 @@ main.wrap { max-width: 520px } #empty .main { background: var(--pop); color: var
 #log .on { background: #fff; color: #0b302e } #log .on small { color: #3f5f5c } #log .on .n { background: #0b4a47; border-color: #0b4a47; color: #fff; font-size: 17px }
 #ideas { margin-bottom: 14px } #ideas button, #habitList .row span { display: flex; align-items: center; gap: 9px } #ideas button { border: 1.5px solid var(--line); padding-inline: 12px }
 .in .sw { box-shadow: 0 0 0 1px #0000002e }
+#log .on .sw, #pick [aria-pressed=true] .sw { box-shadow: 0 0 0 1px #0000003d }
+#pick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 3px 16px; scroll-padding: 0 16px }
+#pick button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; border: 1.5px solid #ffffff38; font-size: 14px } #pick [aria-pressed=true] { background: #fff; border-color: #fff; color: #0b302e }

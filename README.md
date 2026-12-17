@@ -16,9 +16,10 @@ It's a static, installable web app that works offline. It has no server, account
 - Each habit has one fixed level, from very good (+3) to very bad (−3).
 - Each tap logs one instance, with the time. Several in a day add up.
 - Good instances stack above the line and bad ones hang below it, by day, week or month. The big number is good minus bad.
+- Colour shows the level: deeper green is better, deeper red is worse. Picking a habit under the chart hides the others, without moving the line or the scale.
 - Scores are worked out from the habit's current level, never stored, so changing a level rescores the past as well.
 
-A record is a habit: `{ id, name, level, tone, off, entries: [{ id, d, t }] }`. `d` is the local date. `t` is when it was logged, or 0 if it was added to a past day. `tone` is its colour on the chart, and `off` means it's no longer tracked.
+A record is a habit: `{ id, name, level, off, entries: [{ id, d, t }] }`. `d` is the local date. `t` is when it was logged, or 0 if it was added to a past day. `off` means it's no longer tracked.
 
 ## Data
 
