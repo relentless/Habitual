@@ -84,7 +84,7 @@ main.wrap { max-width: 520px } #empty .main { background: var(--pop); color: var
 .pager { margin-top: 14px }
 .pager { display: flex; gap: 4px; align-items: center } .pager > button { flex: none; width: 44px; padding: 0 0 4px; font-size: 28px; line-height: 1 } .pager .seg { flex: 1 } .pager .seg button { flex: 1; min-height: 44px; padding: 4px }
 .pager > button:disabled { opacity: .3 }
-#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart .mean { pointer-events: none } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
+#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart .mean { pointer-events: none } .band.up { fill: light-dark(#1c7a55, #134d31) } .band.down { fill: light-dark(#833f3e, #54241f) } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
 .dayhead { display: flex; align-items: center; justify-content: space-between; font-weight: 800 } .dayhead button { color: var(--soft); padding-inline: 0 } #toToday { color: var(--pop) }
 #entries { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; min-height: 50px; margin: 0 -16px 10px; padding: 3px 16px; color: var(--soft) }
 #entries button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--deep); color: #fff; font-size: 14px } #entries small { font-size: 14px; color: var(--soft) }
