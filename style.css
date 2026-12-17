@@ -34,6 +34,10 @@ header span { display: flex; gap: 8px; flex: none } header button { background: 
 #note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; background: var(--pop); color: var(--onpop); border-radius: 12px; padding: 10px 14px; margin-top: 12px }
 #note button { background: var(--onpop); color: #fff }
 
+/* Quiet links at the end of the first screen, and the About page */
+.foot { display: flex; justify-content: center; gap: 8px; padding-top: 24px } .foot button { color: var(--soft); font-size: 15px }
+.prose p, .prose li { max-width: 60ch } .prose p + p, .prose ul { margin-top: 10px } .prose ul { padding-inline-start: 20px; margin-bottom: 0 } .prose li + li { margin-top: 6px } .prose .info { margin-bottom: 10px } .prose a { color: var(--act); overflow-wrap: anywhere }
+
 /* Switches, search, sort */
 .tools { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px }
 .seg { display: flex; background: var(--deep); border-radius: 12px; padding: 3px }

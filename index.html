@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 
-<!-- The shared code needs: #install #openBackup #auto #note. #version shows the version -->
-<header><div class="wrap"><div><h1>Habitual</h1><p id="status"><small id="version"></small><small id="auto" hidden></small></p></div><span><button id="install" hidden>Install</button><button id="openBackup">Back up</button></span></div></header>
+<!-- The shared code needs: #install #auto #note #openBackup #openAbout, and <template id="about">. #version shows the version -->
+<header><div class="wrap"><div><h1>Habitual</h1><p id="status"><small id="version"></small><small id="auto" hidden></small></p></div><span><button id="install" hidden>Install</button></span></div></header>
 <div class="wrap">
  <p id="sum">Loading…</p>
  <div id="note" hidden role="status"><span></span><button hidden></button></div>
@@ -27,6 +27,7 @@
   <div id="log"></div>
  </div>
 </main>
+<footer class="wrap foot"><button id="openBackup">Back up</button><button id="openAbout">About</button></footer>
 
 <dialog id="habitsDlg" aria-labelledby="habitsH"><div class="top"><h2 id="habitsH">Habits</h2><button data-close>Close</button></div><div class="in">
  <h3 class="first">Add a habit</h3>
@@ -55,7 +56,22 @@
  <div class="btns"><button class="sec" id="stop"></button><button class="del" id="del">Delete habit</button></div>
 </div></dialog>
 
+<template id="about"><p>Habitual tracks the habits you want to do more of and the ones you want to cut down on, and shows which side is winning.</p>
+ <h3>How to use it</h3>
+ <ul>
+  <li><strong>Log a habit</strong> by tapping its plus each time you do it. Several in a day add up. To remove one, tap it in the row under "Today".</li>
+  <li><strong>Forgot a day?</strong> Tap that day on the chart first, then the plus.</li>
+  <li><strong>See one habit</strong> on its own by tapping its name.</li>
+  <li><strong>Edit habits</strong> adds or changes them. Each has a level from +3, very good, to −3, very bad. That's how many points it's worth each time.</li>
+ </ul>
+ <h3>Reading the chart</h3>
+ <ul>
+  <li><strong>Blocks</strong> stack up above the line for good habits and hang below it for bad ones. A deeper colour means a higher level, good or bad.</li>
+  <li><strong>The band</strong> shows the overall balance for what's on screen: green if good is winning, red if bad is, and a dashed line if they're even. It's magnified so small differences show, so read it for direction rather than exact height.</li>
+ </ul>
+ <p>Changing a habit's level rescores everything already logged, so old and new weeks stay comparable.</p></template>
+
 <!-- Order matters. backup.js is last because it starts the app. -->
 <script src="config.js"></script><script src="shared/ui.js"></script><script src="shared/store.js"></script><script src="shared/data.js"></script>
-<script src="app.js"></script><script src="shared/backup.js"></script>
+<script src="app.js"></script><script src="shared/about.js"></script><script src="shared/backup.js"></script>
 </body></html>
