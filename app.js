@@ -80,10 +80,12 @@ function drawBoard() {
 
   /* The band: good minus bad per bar, averaged over what's showing. Green above the line, red below. Days before the first
      entry ever don't count, and it goes by days covered, so a week or month that has only just started doesn't drag it down.
-     Its height isn't on the bars' scale: about 3 times that near the line, easing off so it never reaches the edge. */
+     Its height isn't on the bars' scale: about 3 times that near the line, easing off so it never reaches the edge, and never too thin to see.
+     Exactly even has no band, so the centre line turns dashed instead. With nothing logged it stays solid. */
   const a = first > B[0].from ? first : B[0].from, z = B.at(-1).to, covered = a > z ? 0 : dayNo(z) - dayNo(a) + 1;
   const net = seen().reduce((t, h) => t + h.level * count(h, a, z), 0), mean = covered ? net / covered * [1, 7, 365.25 / 12][per] : 0;
-  const mid = zero + 1, room = mean > 0 ? mid - 6 : 193 - mid, edge = mid - Math.sign(mean) * room * (1 - Math.exp(-Math.abs(mean) * k * 3 / room));
+  const mid = zero + 1, room = mean > 0 ? mid - 6 : 193 - mid, edge = mid - Math.sign(mean) * Math.max(4, room * (1 - Math.exp(-Math.abs(mean) * k * 3 / room)));
+  const even = !mean && seen().some(h => count(h, a, z));
   const tint = mean > 0 ? '#3ddc84' : '#ff5c4d';
   const band = !mean ? '' : `<g class="mean" role="img" aria-label="Average ${signed(Math.round(mean * 10) / 10)} a ${['day', 'week', 'month'][per]}"><rect class="band ${mean > 0 ? 'up' : 'down'}" x="0" width="328" y="${Math.min(mid, edge)}" height="${Math.abs(edge - mid)}"/></g>`;
   const rim = !mean ? '' : `<g class="mean"><line x1="0" x2="328" y1="${edge}" y2="${edge}" stroke="${tint}" stroke-width="1.5"/></g>`;
@@ -100,7 +102,7 @@ function drawBoard() {
     const end = per === 1 && last, show = per !== 1 || (B.length - 1 - j) % 3 === 0;
     return `<g data-bar="${j}" role="button" tabindex="0" aria-label="${esc(`${b.title}, ${figure(score(b.from, b.to))} ${detail(b.from, b.to)}`)}"><rect class="hit" x="${j * w}" y="0" width="${w}" height="226" rx="6" fill="${on ? '#ffffff26' : 'transparent'}"/>${blocks}${show
       ? `<text x="${end ? 328 : x + bw / 2}" y="221" text-anchor="${end ? 'end' : 'middle'}" font-size="13" font-weight="${last && !page ? 900 : 700}" fill="${last && !page ? 'var(--pop)' : 'var(--soft)'}">${b.label}</text>` : ''}</g>`;
-  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" stroke-width="2"/>${rim}</svg>`;
+  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" ${even ? 'stroke-width="3" stroke-dasharray="9 6.95" role="img" aria-label="Good and bad are even"' : 'stroke-width="2"'}/>${rim}</svg>`;
 
   /* Pick one habit to see alone */
   const pick = $('pick'), at = pick.scrollLeft; pick.hidden = Data.habits.length < 2;
