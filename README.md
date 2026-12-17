@@ -15,7 +15,7 @@ It's a static, installable web app that works offline. It has no server, account
 
 - Each habit has one fixed level, from very good (+3) to very bad (−3).
 - Each tap logs one instance, with the time. Several in a day add up.
-- Good instances stack above the line and bad ones hang below it, by day, week or month. The big number is good minus bad.
+- Good instances stack above the line and bad ones hang below it, by day, week or month. The dotted line is the average of good minus bad per bar, for what's showing.
 - Colour shows the level: deeper green is better, deeper red is worse. Picking a habit under the chart hides the others, without moving the line or the scale.
 - Scores are worked out from the habit's current level, never stored, so changing a level rescores the past as well.
 

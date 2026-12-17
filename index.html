@@ -10,17 +10,16 @@
 </head><body>
 
 <!-- The shared code needs: #install #openBackup #auto #note. #version shows the version -->
-<header><div class="wrap"><h1>Habitual<small id="version"></small></h1><span><button id="install" hidden>Install</button><button id="openBackup">Back up</button></span></div></header>
+<header><div class="wrap"><div><h1>Habitual</h1><p id="status"><small id="version"></small><small id="auto" hidden></small></p></div><span><button id="install" hidden>Install</button><button id="openBackup">Back up</button></span></div></header>
 <div class="wrap">
  <p id="sum">Loading…</p>
- <p id="auto" hidden></p>
  <div id="note" hidden role="status"><span></span><button hidden></button></div>
 </div>
 <main class="wrap">
  <section id="empty" hidden><h2>Add your first habit</h2><p>Good ones stack up above the line and bad ones hang below it, so you can see which is winning.</p><button class="main" id="start">Add habits</button></section>
  <div id="board" hidden>
-  <h2 id="hd"></h2><div id="big"></div><p id="sub"></p>
   <div class="pager"><button id="older" aria-label="Earlier">‹</button><div class="seg" id="per"><button data-per="0">Days</button><button data-per="1">Weeks</button><button data-per="2">Months</button></div><button id="newer" aria-label="Later">›</button></div>
+  <p id="range" hidden></p>
   <div id="chart"></div>
   <div id="pick" role="group" aria-label="Show on the chart"></div>
   <div class="dayhead"><span id="dayH"></span><button id="toToday">Back to today</button><button id="openHabits">Edit habits</button></div>

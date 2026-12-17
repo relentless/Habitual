@@ -66,22 +66,8 @@ function drawBoard() {
   const none = !Data.habits.length;
   $('sum').textContent = ''; $('empty').hidden = !none; $('board').hidden = none;
   if (none) return;
-  const B = bars(), now = today(), since = list => list.reduce((m, h) => h.entries[0] && h.entries[0].d < m ? h.entries[0].d : m, now), first = since(Data.habits);
-  const chosen = per === 0 ? (day ? { from: day, to: day, title: dayName(day) } : null) : pickedBar != null ? B[pickedBar] : null;
-
-  /* Headline: the bar that's picked, or the page being looked back at, or the latest stretch against the one before */
-  let title, total, text;
-  if (chosen) { title = chosen.title; total = score(chosen.from, chosen.to); text = detail(chosen.from, chosen.to); }
-  else if (page) { const a = B[0].from, b = B.at(-1).to; title = fmtDate(a) + ' to ' + fmtDate(b); total = score(a, b); text = detail(a, b); }
-  else {
-    const n = [7, 28, 91][per], a = plus(now, 1 - n), before = score(plus(a, -n), plus(a, -1)), word = ['7 days', '4 weeks', '3 months'][per], from = since(seen());
-    title = 'Last ' + word; total = score(a, now); const d = total - before;
-    text = !seen().some(h => h.entries.length) ? (only ? 'Not logged yet' : 'Tap a habit below each time you do it.')
-      : from > plus(a, -n) ? (only ? `${detail(a, now)}. First logged ${fmtDate(from)}` : 'Since ' + fmtDate(from < a ? a : from) + '. ' + tally(a, now))
-      : d ? `${Math.abs(d).toLocaleString('en-GB')} ${only ? (d > 0 ? 'more' : 'fewer') : d > 0 ? 'better' : 'worse'} than the ${word} before` : `Same as the ${word} before`;
-  }
-  if (only) title = Data.find('habits', only).name + ', ' + title.replace(/^(Last|This|Week|Today|Yesterday)/, w => w.toLowerCase());
-  $('hd').textContent = title; $('big').textContent = figure(total); $('sub').textContent = text;
+  const B = bars(), now = today(), first = Data.habits.reduce((m, h) => h.entries[0] && h.entries[0].d < m ? h.entries[0].d : m, now);
+  $('range').hidden = !page; $('range').textContent = fmtDate(B[0].from) + ' to ' + fmtDate(B.at(-1).to);
 
   for (const b of $('per').children) b.setAttribute('aria-pressed', +b.dataset.per === per);
   $('newer').disabled = !page; $('older').disabled = B[0].from <= first && !(per === 0 && page < 1);
@@ -91,6 +77,14 @@ function drawBoard() {
   const H = [...Data.habits].sort((a, b) => Math.abs(a.level) - Math.abs(b.level)), C = B.map(b => H.map(h => count(h, b.from, b.to)));
   const most = s => Math.max(3, ...C.map(c => c.reduce((t, n, i) => t + (Math.sign(H[i].level) === s ? n * Math.abs(H[i].level) : 0), 0)));
   const up = most(1), k = 184 / (up + most(-1)), zero = 6 + up * k, w = 328 / B.length, bw = Math.min(22, w - 5);
+
+  /* The dotted line: good minus bad per bar, averaged over what's showing. Days before the first entry ever don't count,
+     and it goes by days covered, so a week or month that has only just started doesn't drag it down.
+     White with a dark edge, so it shows up over any bar. */
+  const a = first > B[0].from ? first : B[0].from, z = B.at(-1).to, covered = a > z ? 0 : dayNo(z) - dayNo(a) + 1;
+  const net = seen().reduce((t, h) => t + h.level * count(h, a, z), 0), mean = covered ? net / covered * [1, 7, 365.25 / 12][per] : 0;
+  const level = Math.max(4, Math.min(192, zero + 1 - mean * k)), any = seen().some(h => count(h, a, z));
+  const dots = !any ? '' : `<g class="mean" role="img" aria-label="Average ${signed(Math.round(mean * 10) / 10)} a ${['day', 'week', 'month'][per]}">${[['var(--bg)', 8], ['#fff', 4.5]].map(([c, w]) => `<line x1="4" x2="324" y1="${level}" y2="${level}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 10.66"/>`).join('')}</g>`;
   $('chart').innerHTML = `<svg viewBox="0 0 328 226" role="group" aria-label="Good above the line, bad below">${B.map((b, j) => {
     const x = j * w + (w - bw) / 2, last = j === B.length - 1, on = per === 0 ? b.from === day : pickedBar === j, high = { 1: 0, '-1': 0 };
     const blocks = H.map((h, i) => {
@@ -104,7 +98,7 @@ function drawBoard() {
     const end = per === 1 && last, show = per !== 1 || (B.length - 1 - j) % 3 === 0;
     return `<g data-bar="${j}" role="button" tabindex="0" aria-label="${esc(`${b.title}, ${figure(score(b.from, b.to))} ${detail(b.from, b.to)}`)}"><rect class="hit" x="${j * w}" y="0" width="${w}" height="226" rx="6" fill="${on ? '#ffffff26' : 'transparent'}"/>${blocks}${show
       ? `<text x="${end ? 328 : x + bw / 2}" y="221" text-anchor="${end ? 'end' : 'middle'}" font-size="13" font-weight="${last && !page ? 900 : 700}" fill="${last && !page ? 'var(--pop)' : 'var(--soft)'}">${b.label}</text>` : ''}</g>`;
-  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" stroke-width="2"/></svg>`;
+  }).join('')}<line x1="0" x2="328" y1="${zero + 1}" y2="${zero + 1}" stroke="#fff" stroke-width="2"/>${dots}</svg>`;
 
   /* Pick one habit to see alone */
   const pick = $('pick'), at = pick.scrollLeft; pick.hidden = Data.habits.length < 2;
@@ -113,9 +107,10 @@ function drawBoard() {
 
   /* The day being logged to */
   const d = logDay(), list = Data.habits.flatMap(h => h.entries.filter(e => e.d === d).map(e => ({ h, e }))).sort((a, b) => a.e.t - b.e.t);
-  $('dayH').textContent = (d === now ? 'Today' : 'Adding to ' + (dayName(d) === 'Yesterday' ? 'yesterday' : dayName(d))) + ', ' + signed(points(d, d));
-  $('toToday').hidden = !day; $('openHabits').hidden = !!day;
-  $('entries').innerHTML = list.map(({ h, e }) => `<button data-habit="${esc(h.id)}" data-entry="${esc(e.id)}" aria-label="Remove ${esc(h.name)}${e.t ? ' at ' + fmtTime(e.t) : ''}"><i class="sw" style="--c:${colour(h)}"></i>${esc(h.name)}${e.t ? ` <small>${fmtTime(e.t)}</small>` : ''} <span aria-hidden="true">×</span></button>`).join('') || '<span>Nothing logged yet</span>';
+  const bar = pickedBar != null ? B[pickedBar] : null; // a week or month that's been tapped
+  $('dayH').textContent = bar ? (only ? Data.find('habits', only).name + ', ' + bar.title.replace(/^(This|Week)/, w => w.toLowerCase()) : bar.title + ', ' + signed(points(bar.from, bar.to))) : (d === now ? 'Today' : 'Adding to ' + (dayName(d) === 'Yesterday' ? 'yesterday' : dayName(d))) + ', ' + signed(points(d, d));
+  $('toToday').hidden = !day && !bar; $('openHabits').hidden = !!day || !!bar;
+  $('entries').innerHTML = bar ? `<span>${esc(only ? figure(score(bar.from, bar.to)) + ' ' + detail(bar.from, bar.to) : tally(bar.from, bar.to))}</span>` : list.map(({ h, e }) => `<button data-habit="${esc(h.id)}" data-entry="${esc(e.id)}" aria-label="Remove ${esc(h.name)}${e.t ? ' at ' + fmtTime(e.t) : ''}"><i class="sw" style="--c:${colour(h)}"></i>${esc(h.name)}${e.t ? ` <small>${fmtTime(e.t)}</small>` : ''} <span aria-hidden="true">×</span></button>`).join('') || `<span>${Data.habits.some(h => h.entries.length) ? 'Nothing logged yet' : 'Tap a habit each time you do it'}</span>`;
 
   /* The log buttons are kept, not redrawn, so a second quick tap is never lost halfway through */
   const shown = inOrder().filter(h => !h.off), box = $('log'), old = new Map([...box.children].map(b => [b.dataset.id, b]));
@@ -157,7 +152,7 @@ $('entries').onclick = e => {
 $('per').onclick = e => { const p = e.target.dataset.per; if (p == null) return; per = +p; page = 0; day = pickedBar = null; pref.set('per', per); drawBoard(); };
 $('older').onclick = () => { page++; day = pickedBar = null; drawBoard(); };
 $('newer').onclick = () => { page = Math.max(0, page - 1); day = pickedBar = null; drawBoard(); };
-$('toToday').onclick = () => { day = null; page = 0; drawBoard(); };
+$('toToday').onclick = () => { if (day) page = 0; day = pickedBar = null; drawBoard(); };
 function pickBar(g) {
   const j = +g.dataset.bar;
   if (per === 0) { const d = bars()[j].from; day = d === day || d === today() ? null : d; } else pickedBar = pickedBar === j ? null : j;

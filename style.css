@@ -24,12 +24,13 @@ button:disabled { opacity: .5 }
 .strong { font-weight: 700 } .wide { grid-column: 1 / -1 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 
-#version { display: block; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--soft); margin-top: 2px }
+/* Under the app's name: the version, then when it last backed up */
+#status { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--soft); margin-top: 2px } #status small { font-size: inherit } #auto::before { content: ' · ' }
 
 /* Header, summary line, banner */
 header .wrap { padding-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px }
 header span { display: flex; gap: 8px; flex: none } header button { background: var(--deep) }
-#sum { color: var(--soft); padding-top: 6px } #auto { color: var(--soft); font-size: 14px; padding-top: 2px }
+#sum { color: var(--soft); padding-top: 6px }
 #note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; background: var(--pop); color: var(--onpop); border-radius: 12px; padding: 10px 14px; margin-top: 12px }
 #note button { background: var(--onpop); color: #fff }
 
@@ -79,11 +80,11 @@ header .wrap { padding-top: 12px; flex-wrap: wrap } h1 { font-size: 28px }
 #toast { inset: 12px 16px auto } /* at the top, so it never covers the buttons being tapped */
 main.wrap { max-width: 520px } #empty .main { background: var(--pop); color: var(--onpop); margin-top: 20px; min-height: 50px; padding-inline: 28px }
 
-#hd { font-size: 17px; font-weight: 800; color: var(--soft); margin-top: 14px }
-#big { font-size: 54px; font-weight: 900; line-height: 1 } #sub { color: var(--soft); font-size: 15px; margin: 2px 0 12px }
+#range { text-align: center; color: var(--soft); font-size: 14px; font-weight: 700; padding-top: 8px }
+.pager { margin-top: 14px }
 .pager { display: flex; gap: 4px; align-items: center } .pager > button { flex: none; width: 44px; padding: 0 0 4px; font-size: 28px; line-height: 1 } .pager .seg { flex: 1 } .pager .seg button { flex: 1; min-height: 44px; padding: 4px }
 .pager > button:disabled { opacity: .3 }
-#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
+#chart { margin: 14px 0 4px } #chart svg { display: block; width: 100%; height: auto } #chart g { cursor: pointer } #chart .mean { pointer-events: none } #chart g:focus { outline: none } #chart g:focus-visible .hit { stroke: var(--pop); stroke-width: 3 }
 .dayhead { display: flex; align-items: center; justify-content: space-between; font-weight: 800 } .dayhead button { color: var(--soft); padding-inline: 0 } #toToday { color: var(--pop) }
 #entries { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; min-height: 50px; margin: 0 -16px 10px; padding: 3px 16px; color: var(--soft) }
 #entries button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--deep); color: #fff; font-size: 14px } #entries small { font-size: 14px; color: var(--soft) }

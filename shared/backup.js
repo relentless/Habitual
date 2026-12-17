@@ -38,9 +38,11 @@ const Backup = {
 
   draw() {
     const a = this.auto, name = a?.handle.name, wait = this.waiting, some = !Data.empty;
-    const when = a?.at ? (ymd(new Date(a.at)) === today() ? 'today' : fmtDate(ymd(new Date(a.at)))) + ' at ' + fmtTime(a.at) : '';
     $('auto').hidden = !a;
-    $('auto').textContent = !a ? '' : this.busy ? 'Backing up…' : wait && some ? 'Latest changes not backed up yet' + (when ? '. Last backup ' + when : '') + '.' : when ? `Backed up to "${name}" ${when}.` : '';
+    /* Short, as it shares a line with the version. The file, folder and full date are in the Back up sheet. */
+    const brief = !a?.at ? '' : ymd(new Date(a.at)) === today() ? 'today at ' + fmtTime(a.at) : new Date(a.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' at ' + fmtTime(a.at);
+    $('auto').textContent = !a ? '' : this.busy ? 'Backing up…' : wait && some ? 'Not backed up yet' : brief ? 'Backed up ' + brief : '';
+    if (!$('auto').textContent) $('auto').hidden = true;
     $('aMsg').textContent = this.step || (!this.can ? "This browser can't write to a folder. Open the app in Chrome 132 or later to use automatic backup."
       : a ? '' : 'No folder chosen yet. Pick one, and the app will save a copy there after every change. Use a folder that syncs to Google Drive to keep one off this device too.');
     $('aInfo').hidden = !a || !!this.step;
